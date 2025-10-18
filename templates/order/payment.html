@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Payment - Car Rental Platform{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h4><i class="fas fa-credit-card"></i> Complete Payment</h4>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <i class="fas fa-shopping-cart fa-3x text-success mb-3"></i>
+                    <h4>Order Summary</h4>
+                </div>
+                
+                <table class="table table-borderless">
+                    <tr>
+                        <td><strong>Order Number:</strong></td>
+                        <td class="text-end">#{{ order.order_number }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Car:</strong></td>
+                        <td class="text-end">
+                            {% if order.car %}{{ order.car.full_name }}{% else %}{{ order.customer_car.full_name }}{% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>Rental Period:</strong></td>
+                        <td class="text-end">{{ order.days }} days</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Daily Rate:</strong></td>
+                        <td class="text-end">${{ order.daily_rate }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Pickup:</strong></td>
+                        <td class="text-end">{{ order.pickup_location }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Drop-off:</strong></td>
+                        <td class="text-end">{{ order.dropoff_location }}</td>
+                    </tr>
+                    <tr class="table-success">
+                        <td><strong><h5>Total Amount:</h5></strong></td>
+                        <td class="text-end"><h4 class="text-success">${{ order.total_amount }}</h4></td>
+                    </tr>
+                </table>
+                
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> <strong>Demo Payment:</strong> This is a simulation. Click "Pay Now" to complete the payment.
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="payment_method" class="form-label">Payment Method</label>
+                        <select class="form-select" id="payment_method" name="payment_method">
+                            <option value="card">Credit/Debit Card</option>
+                            <option value="paypal">PayPal</option>
+                            <option value="cash">Cash</option>
+                        </select>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="fas fa-check-circle"></i> Pay ${{ order.total_amount }} Now
+                        </button>
+                        <a href="{% url 'order:my_orders' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to Orders
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

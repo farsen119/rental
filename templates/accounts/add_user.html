@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Add New User - Car Rental Platform{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-user-plus"></i> Add New User</h2>
+    <a href="{% url 'accounts:dashboard' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h4><i class="fas fa-user-plus"></i> User Information</h4>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <!-- Basic Information -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="username" class="form-label">Username *</label>
+                                <input type="text" class="form-control" id="username" name="username" 
+                                       value="{{ username }}" required>
+                                {% if errors.username %}
+                                    <div class="text-danger"><small>{{ errors.username }}</small></div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email *</label>
+                                <input type="email" class="form-control" id="email" name="email" 
+                                       value="{{ email }}" required>
+                                {% if errors.email %}
+                                    <div class="text-danger"><small>{{ errors.email }}</small></div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="first_name" class="form-label">First Name *</label>
+                                <input type="text" class="form-control" id="first_name" name="first_name" 
+                                       value="{{ first_name }}" required>
+                                {% if errors.first_name %}
+                                    <div class="text-danger"><small>{{ errors.first_name }}</small></div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="last_name" class="form-label">Last Name *</label>
+                                <input type="text" class="form-control" id="last_name" name="last_name" 
+                                       value="{{ last_name }}" required>
+                                {% if errors.last_name %}
+                                    <div class="text-danger"><small>{{ errors.last_name }}</small></div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="phone" class="form-label">Phone Number</label>
+                                <input type="text" class="form-control" id="phone" name="phone" 
+                                       value="{{ phone }}">
+                                {% if errors.phone %}
+                                    <div class="text-danger"><small>{{ errors.phone }}</small></div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="profile_pic" class="form-label">Profile Picture</label>
+                                <input type="file" class="form-control" id="profile_pic" name="profile_pic" accept="image/*">
+                                {% if errors.profile_pic %}
+                                    <div class="text-danger"><small>{{ errors.profile_pic }}</small></div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="address" class="form-label">Address</label>
+                        <textarea class="form-control" id="address" name="address" rows="3">{{ address }}</textarea>
+                        {% if errors.address %}
+                            <div class="text-danger"><small>{{ errors.address }}</small></div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Password -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="password1" class="form-label">Password *</label>
+                                <input type="password" class="form-control" id="password1" name="password1" required>
+                                {% if errors.password1 %}
+                                    <div class="text-danger"><small>{{ errors.password1 }}</small></div>
+                                {% endif %}
+                                <small class="text-muted">Minimum 8 characters</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="password2" class="form-label">Confirm Password *</label>
+                                <input type="password" class="form-control" id="password2" name="password2" required>
+                                {% if errors.password2 %}
+                                    <div class="text-danger"><small>{{ errors.password2 }}</small></div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Permissions -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-warning text-dark">
+                            <h5><i class="fas fa-shield-alt"></i> User Permissions</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="is_staff" name="is_staff" {% if is_staff %}checked{% endif %}>
+                                <label class="form-check-label" for="is_staff">
+                                    <strong>Staff Status</strong>
+                                    <br><small class="text-muted">Designates whether the user can log into this admin site.</small>
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="is_superuser" name="is_superuser" {% if is_superuser %}checked{% endif %}>
+                                <label class="form-check-label" for="is_superuser">
+                                    <strong>Superuser Status</strong>
+                                    <br><small class="text-muted">Designates that this user has all permissions without explicitly assigning them.</small>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if errors.general %}
+                        <div class="alert alert-danger">
+                            {{ errors.general }}
+                        </div>
+                    {% endif %}
+                    
+                    <!-- Submit Buttons -->
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'accounts:dashboard' %}" class="btn btn-secondary btn-lg">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="fas fa-user-plus"></i> Add User
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .card {
+        border: none;
+        border-radius: 15px;
+    }
+    
+    .card-header {
+        border-radius: 15px 15px 0 0 !important;
+    }
+    
+    .form-control {
+        border-radius: 10px;
+        border: 2px solid #e9ecef;
+        padding: 12px 15px;
+    }
+    
+    .form-control:focus {
+        border-color: #198754;
+        box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.25);
+    }
+    
+    .btn {
+        border-radius: 10px;
+        padding: 12px 24px;
+        font-weight: 600;
+    }
+    
+    .form-check-input {
+        width: 1.5em;
+        height: 1.5em;
+        margin-top: 0.25em;
+    }
+    
+    .form-check-label {
+        margin-left: 0.5em;
+    }
+</style>
+{% endblock %}

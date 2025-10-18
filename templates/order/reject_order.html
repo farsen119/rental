@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Reject Order - Car Rental Platform{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-danger text-white">
+                <h4><i class="fas fa-times-circle"></i> Reject Rental Request</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <h5><i class="fas fa-receipt"></i> Order #{{ order.order_number }}</h5>
+                    <hr>
+                    <p><strong><i class="fas fa-car"></i> Car:</strong> {{ order.customer_car.full_name }}</p>
+                    <p><strong><i class="fas fa-user"></i> Customer:</strong> {{ order.customer.get_full_name|default:order.customer.username }}</p>
+                    <p><strong><i class="fas fa-calendar"></i> Period:</strong> {{ order.start_date|date:"M d, Y" }} - {{ order.end_date|date:"M d, Y" }}</p>
+                    <p class="mb-0"><strong><i class="fas fa-dollar-sign"></i> Total:</strong> ${{ order.total_amount }}</p>
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="provider_notes" class="form-label">Reason for Rejection</label>
+                        <textarea class="form-control" id="provider_notes" name="provider_notes" rows="4" 
+                                  placeholder="Let the customer know why you're rejecting this request (e.g., car not available, dates conflict, etc.)"></textarea>
+                        <small class="text-muted">This message will be visible to the customer</small>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'order:my_rental_requests' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            <i class="fas fa-times"></i> Confirm Rejection
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

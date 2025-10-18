@@ -22,6 +22,8 @@ from django.conf.urls.static import static
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('accounts.urls')),
+    path('products/', include('product.urls')),
+    path('orders/', include('order.urls')),
 ]
 
 # Serve media files during development

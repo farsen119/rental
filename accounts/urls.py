@@ -18,4 +18,8 @@ urlpatterns = [
     
     # Dashboard URLs
     path('dashboard/', views.dashboard_view, name='dashboard'),
+    
+    # User management URLs
+    path('users/add/', views.add_user_view, name='add_user'),
+    path('users/edit/<int:user_id>/', views.edit_user_view, name='edit_user'),
 ]

@@ -37,7 +37,9 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'accounts'
+    'accounts',
+    'product',
+    'order',
 ]
 
 MIDDLEWARE = [
@@ -136,5 +138,5 @@ AUTH_USER_MODEL = 'accounts.User'
 
 # Login/Logout URLs
 LOGIN_URL = 'accounts:login'
-LOGIN_REDIRECT_URL = 'accounts:dashboard'  # Default redirect, but views handle proper routing
+LOGIN_REDIRECT_URL = 'accounts:home'  # Default redirect, but views handle proper routing
 LOGOUT_REDIRECT_URL = 'accounts:login'

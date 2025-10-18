@@ -1,0 +1,292 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Provide Your Car for Rental - Car Rental Platform{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-plus-circle"></i> Provide Your Car for Rental</h2>
+    <a href="{% url 'product:my_cars' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> My Cars
+    </a>
+</div>
+
+<div class="alert alert-info">
+    <i class="fas fa-info-circle"></i> <strong>Note:</strong> Your car will be reviewed by our admin team before being listed on the platform. You'll earn rental income when customers book your car!
+</div>
+
+<div class="card shadow">
+    <div class="card-body">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <!-- Basic Information -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5><i class="fas fa-info-circle"></i> Car Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="make" class="form-label">Make *</label>
+                                <input type="text" class="form-control" id="make" name="make" 
+                                       value="{{ form_data.make }}" placeholder="e.g., Toyota, Honda" required>
+                                {% if errors.make %}
+                                    <div class="text-danger"><small>{{ errors.make }}</small></div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="model" class="form-label">Model *</label>
+                                <input type="text" class="form-control" id="model" name="model" 
+                                       value="{{ form_data.model }}" placeholder="e.g., Camry, Civic" required>
+                                {% if errors.model %}
+                                    <div class="text-danger"><small>{{ errors.model }}</small></div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="year" class="form-label">Year *</label>
+                                <input type="number" class="form-control" id="year" name="year" 
+                                       value="{{ form_data.year }}" min="1990" max="2025" required>
+                                {% if errors.year %}
+                                    <div class="text-danger"><small>{{ errors.year }}</small></div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="color" class="form-label">Color *</label>
+                                <input type="text" class="form-control" id="color" name="color" 
+                                       value="{{ form_data.color }}" required>
+                                {% if errors.color %}
+                                    <div class="text-danger"><small>{{ errors.color }}</small></div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="license_plate" class="form-label">License Plate *</label>
+                                <input type="text" class="form-control" id="license_plate" name="license_plate" 
+                                       value="{{ form_data.license_plate }}" required>
+                                {% if errors.license_plate %}
+                                    <div class="text-danger"><small>{{ errors.license_plate }}</small></div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="vin_number" class="form-label">VIN Number *</label>
+                                <input type="text" class="form-control" id="vin_number" name="vin_number" 
+                                       value="{{ form_data.vin_number }}" maxlength="17" required>
+                                {% if errors.vin_number %}
+                                    <div class="text-danger"><small>{{ errors.vin_number }}</small></div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Technical Specifications -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5><i class="fas fa-cog"></i> Technical Specifications</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label for="engine_capacity" class="form-label">Engine (L) *</label>
+                                <input type="number" class="form-control" id="engine_capacity" name="engine_capacity" 
+                                       value="{{ form_data.engine_capacity }}" step="0.1" min="0.5" max="10" required>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label for="fuel_type" class="form-label">Fuel Type *</label>
+                                <select class="form-select" id="fuel_type" name="fuel_type" required>
+                                    <option value="petrol">Petrol</option>
+                                    <option value="diesel">Diesel</option>
+                                    <option value="electric">Electric</option>
+                                    <option value="hybrid">Hybrid</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label for="transmission" class="form-label">Transmission *</label>
+                                <select class="form-select" id="transmission" name="transmission" required>
+                                    <option value="manual">Manual</option>
+                                    <option value="automatic">Automatic</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label for="seating_capacity" class="form-label">Seats *</label>
+                                <input type="number" class="form-control" id="seating_capacity" name="seating_capacity" 
+                                       value="{{ form_data.seating_capacity }}" min="2" max="8" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label for="mileage" class="form-label">Current Mileage (km) *</label>
+                                <input type="number" class="form-control" id="mileage" name="mileage" 
+                                       value="{{ form_data.mileage }}" min="0" required>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Your Rental Rates -->
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h5><i class="fas fa-dollar-sign"></i> Set Your Rental Rates</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="daily_rate" class="form-label">Daily Rate ($) *</label>
+                                <input type="number" class="form-control" id="daily_rate" name="daily_rate" 
+                                       value="{{ form_data.daily_rate }}" step="0.01" min="0" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="weekly_rate" class="form-label">Weekly Rate ($) *</label>
+                                <input type="number" class="form-control" id="weekly_rate" name="weekly_rate" 
+                                       value="{{ form_data.weekly_rate }}" step="0.01" min="0" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="monthly_rate" class="form-label">Monthly Rate ($) *</label>
+                                <input type="number" class="form-control" id="monthly_rate" name="monthly_rate" 
+                                       value="{{ form_data.monthly_rate }}" step="0.01" min="0" required>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Car Images -->
+            <div class="card mb-4">
+                <div class="card-header bg-danger text-white">
+                    <h5><i class="fas fa-images"></i> Car Photos</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="main_image" class="form-label">Main Image *</label>
+                                <input type="file" class="form-control" id="main_image" name="main_image" accept="image/*" required>
+                                {% if errors.main_image %}
+                                    <div class="text-danger"><small>{{ errors.main_image }}</small></div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="image_2" class="form-label">Gallery Image 2</label>
+                                <input type="file" class="form-control" id="image_2" name="image_2" accept="image/*">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="image_3" class="form-label">Gallery Image 3</label>
+                                <input type="file" class="form-control" id="image_3" name="image_3" accept="image/*">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="image_4" class="form-label">Gallery Image 4</label>
+                                <input type="file" class="form-control" id="image_4" name="image_4" accept="image/*">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Description -->
+            <div class="card mb-4">
+                <div class="card-header bg-secondary text-white">
+                    <h5><i class="fas fa-file-text"></i> Car Description</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description *</label>
+                        <textarea class="form-control" id="description" name="description" rows="4" 
+                                  placeholder="Describe your car..." required>{{ form_data.description }}</textarea>
+                        {% if errors.description %}
+                            <div class="text-danger"><small>{{ errors.description }}</small></div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label for="features" class="form-label">Features & Amenities</label>
+                        <textarea class="form-control" id="features" name="features" rows="3" 
+                                  placeholder="GPS, Bluetooth, Air Conditioning, etc.">{{ form_data.features }}</textarea>
+                    </div>
+                </div>
+            </div>
+            
+            {% if errors.general %}
+                <div class="alert alert-danger">
+                    {{ errors.general }}
+                </div>
+            {% endif %}
+            
+            <!-- Submit Buttons -->
+            <div class="d-flex justify-content-between">
+                <a href="{% url 'accounts:dashboard' %}" class="btn btn-secondary btn-lg">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+                <button type="submit" class="btn btn-success btn-lg">
+                    <i class="fas fa-plus-circle"></i> Submit Car for Approval
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .card {
+        border: none;
+        border-radius: 10px;
+    }
+    
+    .card-header {
+        border-radius: 10px 10px 0 0 !important;
+        font-weight: 600;
+    }
+    
+    .form-control, .form-select {
+        border-radius: 8px;
+        border: 2px solid #e9ecef;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #198754;
+        box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.25);
+    }
+    
+    .btn {
+        border-radius: 8px;
+        padding: 12px 24px;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}

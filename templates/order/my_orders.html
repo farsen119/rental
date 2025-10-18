@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Orders - Car Rental Platform{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-shopping-cart"></i> My Orders</h2>
+    <a href="{% url 'accounts:dashboard' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a>
+</div>
+
+{% if orders %}
+    <div class="row">
+        {% for order in orders %}
+        <div class="col-md-12 mb-3">
+            <div class="card shadow">
+                <div class="card-header bg-{% if order.status == 'confirmed' or order.status == 'paid' %}success{% elif order.status == 'pending' %}warning{% elif order.status == 'provider_accepted' %}info{% else %}secondary{% endif %} text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-receipt"></i> Order #{{ order.order_number }}</h5>
+                        <span class="badge bg-white text-dark">{{ order.get_status_display }}</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-2">
+                            {% if order.car %}
+                                {% if order.car.main_image %}
+                                    <img src="{{ order.car.main_image.url }}" class="img-fluid rounded" alt="{{ order.car.full_name }}" style="width: 100%; height: 120px; object-fit: cover;">
+                                {% else %}
+                                    <div class="bg-light d-flex align-items-center justify-content-center rounded" style="height: 120px;">
+                                        <i class="fas fa-car fa-2x text-muted"></i>
+                                    </div>
+                                {% endif %}
+                            {% elif order.customer_car %}
+                                {% if order.customer_car.main_image %}
+                                    <img src="{{ order.customer_car.main_image.url }}" class="img-fluid rounded" alt="{{ order.customer_car.full_name }}" style="width: 100%; height: 120px; object-fit: cover;">
+                                {% else %}
+                                    <div class="bg-light d-flex align-items-center justify-content-center rounded" style="height: 120px;">
+                                        <i class="fas fa-car fa-2x text-muted"></i>
+                                    </div>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <h5>
+                                {% if order.car %}
+                                    {{ order.car.full_name }}
+                                    <small class="text-muted">(Platform Car)</small>
+                                {% elif order.customer_car %}
+                                    {{ order.customer_car.full_name }}
+                                    <small class="text-muted">(Owner: {{ order.customer_car.owner.username }})</small>
+                                {% endif %}
+                            </h5>
+                            <p class="mb-1">
+                                <i class="fas fa-calendar"></i> 
+                                <strong>Period:</strong> {{ order.start_date|date:"M d, Y" }} - {{ order.end_date|date:"M d, Y" }} <span class="badge bg-primary">{{ order.days }} days</span>
+                            </p>
+                            <p class="mb-1">
+                                <i class="fas fa-map-marker-alt"></i> 
+                                <strong>Pickup:</strong> {{ order.pickup_location }}
+                            </p>
+                            <p class="mb-1">
+                                <i class="fas fa-map-marker-alt"></i> 
+                                <strong>Drop-off:</strong> {{ order.dropoff_location }}
+                            </p>
+                            {% if order.provider_notes %}
+                            <div class="alert alert-info mt-2 mb-0">
+                                <small><strong><i class="fas fa-comment"></i> Provider Notes:</strong> {{ order.provider_notes }}</small>
+                            </div>
+                            {% endif %}
+                            <p class="text-muted mt-2 mb-0">
+                                <small><i class="fas fa-clock"></i> Ordered: {{ order.created_at|date:"M d, Y H:i" }}</small>
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <h3 class="text-primary">${{ order.total_amount }}</h3>
+                            <p class="text-muted">${{ order.daily_rate }}/day × {{ order.days }} days</p>
+                            
+                            {% if order.payment_status %}
+                                <div class="alert alert-success">
+                                    <i class="fas fa-check-circle"></i> <strong>Paid</strong><br>
+                                    <small>{{ order.payment_date|date:"M d, Y H:i" }}</small><br>
+                                    <small>Transaction: {{ order.transaction_id }}</small>
+                                </div>
+                            {% elif order.status == 'provider_accepted' %}
+                                <button type="button" class="btn btn-success btn-lg w-100" data-bs-toggle="modal" data-bs-target="#paymentModal{{ order.id }}">
+                                    <i class="fas fa-credit-card"></i> Pay Now
+                                </button>
+                                <small class="text-muted d-block mt-2">Provider has accepted your request</small>
+                            {% elif order.status == 'pending' %}
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-hourglass-half"></i> Waiting for provider approval
+                                </div>
+                            {% elif order.status == 'provider_rejected' %}
+                                <div class="alert alert-danger">
+                                    <i class="fas fa-times-circle"></i> Rejected by provider
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Payment Modal -->
+        {% if order.status == 'provider_accepted' and not order.payment_status %}
+        <div class="modal fade" id="paymentModal{{ order.id }}" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header bg-success text-white">
+                        <h5 class="modal-title"><i class="fas fa-credit-card"></i> Complete Payment</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="text-center mb-4">
+                            <i class="fas fa-shopping-cart fa-3x text-success mb-3"></i>
+                            <h4>Order Summary</h4>
+                        </div>
+                        
+                        <table class="table table-borderless">
+                            <tr>
+                                <td><strong>Order Number:</strong></td>
+                                <td class="text-end">#{{ order.order_number }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Car:</strong></td>
+                                <td class="text-end">
+                                    {% if order.car %}{{ order.car.full_name }}{% else %}{{ order.customer_car.full_name }}{% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Rental Period:</strong></td>
+                                <td class="text-end">{{ order.days }} days</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Daily Rate:</strong></td>
+                                <td class="text-end">${{ order.daily_rate }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Pickup:</strong></td>
+                                <td class="text-end">{{ order.pickup_location }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Drop-off:</strong></td>
+                                <td class="text-end">{{ order.dropoff_location }}</td>
+                            </tr>
+                            <tr class="table-success">
+                                <td><strong><h5>Total Amount:</h5></strong></td>
+                                <td class="text-end"><h4 class="text-success">${{ order.total_amount }}</h4></td>
+                            </tr>
+                        </table>
+                        
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> <strong>Demo Payment:</strong> This is a simulation. Click "Pay Now" to complete the payment.
+                        </div>
+                        
+                        <form method="post" action="{% url 'order:process_payment' order.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="payment_method" value="card">
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-success btn-lg">
+                                    <i class="fas fa-check-circle"></i> Pay ${{ order.total_amount }} Now
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-shopping-cart fa-3x text-muted mb-3"></i>
+        <h4>No Orders Yet</h4>
+        <p class="text-muted">Your rental orders will appear here.</p>
+        <a href="{% url 'product:car_list' %}" class="btn btn-primary">
+            <i class="fas fa-car"></i> Browse Cars
+        </a>
+    </div>
+{% endif %}
+{% endblock %}

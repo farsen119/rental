@@ -1,0 +1,259 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ car.full_name }} - Car Rental Platform{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Car Images -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        {% if car.main_image %}
+                            <img src="{{ car.main_image.url }}" class="img-fluid rounded" alt="{{ car.full_name }}" style="width: 100%; height: 400px; object-fit: cover;">
+                        {% else %}
+                            <div class="bg-light d-flex align-items-center justify-content-center rounded" style="height: 400px;">
+                                <i class="fas fa-car fa-5x text-muted"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-grid gap-2">
+                            {% if car.image_2 %}
+                                <img src="{{ car.image_2.url }}" class="img-fluid rounded" alt="Car Image 2" style="height: 120px; object-fit: cover;">
+                            {% endif %}
+                            {% if car.image_3 %}
+                                <img src="{{ car.image_3.url }}" class="img-fluid rounded" alt="Car Image 3" style="height: 120px; object-fit: cover;">
+                            {% endif %}
+                            {% if car.image_4 %}
+                                <img src="{{ car.image_4.url }}" class="img-fluid rounded" alt="Car Image 4" style="height: 120px; object-fit: cover;">
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Car Details -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h4><i class="fas fa-info-circle"></i> Car Details</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <td><strong>Make:</strong></td>
+                                <td>{{ car.make }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Model:</strong></td>
+                                <td>{{ car.model }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Year:</strong></td>
+                                <td>{{ car.year }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Color:</strong></td>
+                                <td>{{ car.color }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>License Plate:</strong></td>
+                                <td>{{ car.license_plate }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <td><strong>Engine:</strong></td>
+                                <td>{{ car.engine_capacity }}L</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Fuel Type:</strong></td>
+                                <td>{{ car.get_fuel_type_display }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Transmission:</strong></td>
+                                <td>{{ car.get_transmission_display }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Seating:</strong></td>
+                                <td>{{ car.seating_capacity }} seats</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Mileage:</strong></td>
+                                <td>{{ car.mileage }} km</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Description -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h4><i class="fas fa-file-text"></i> Description</h4>
+            </div>
+            <div class="card-body">
+                <p>{{ car.description }}</p>
+                {% if car.features %}
+                    <h6>Features:</h6>
+                    <p>{{ car.features }}</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Insurance Coverage -->
+        {% if car.insurance_coverage %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <h4><i class="fas fa-shield-alt"></i> Insurance Coverage</h4>
+            </div>
+            <div class="card-body">
+                <p>{{ car.insurance_coverage }}</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- Rental Rates -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h4><i class="fas fa-dollar-sign"></i> Rental Rates</h4>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-3">
+                    <h2 class="text-primary">{{ car.get_daily_rate_display }}</h2>
+                    <small class="text-muted">Starting from</small>
+                </div>
+                
+                <div class="row text-center">
+                    <div class="col-4">
+                        <div class="border-end">
+                            <h5 class="text-success">{{ car.get_daily_rate_display }}</h5>
+                            <small class="text-muted">Daily</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="border-end">
+                            <h5 class="text-info">{{ car.get_weekly_rate_display }}</h5>
+                            <small class="text-muted">Weekly</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <h5 class="text-warning">{{ car.get_monthly_rate_display }}</h5>
+                        <small class="text-muted">Monthly</small>
+                    </div>
+                </div>
+                
+                <div class="d-grid gap-2 mt-3">
+                    {% if user.is_staff or user.is_superuser %}
+                        <a href="{% url 'product:edit_car' car.id %}" class="btn btn-warning btn-lg">
+                            <i class="fas fa-edit"></i> Edit Car
+                        </a>
+                    {% else %}
+                        <a href="{% url 'product:rent_car' car.id %}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-calendar-check"></i> Rent This Car
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Car Status -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5><i class="fas fa-info-circle"></i> Availability</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span>Status:</span>
+                    <span class="badge bg-{% if car.status == 'available' %}success{% else %}danger{% endif %} fs-6">
+                        {{ car.get_status_display }}
+                    </span>
+                </div>
+                {% if car.is_featured %}
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <span>Featured:</span>
+                    <span class="badge bg-warning text-dark">
+                        <i class="fas fa-star"></i> Featured Car
+                    </span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Contact Info -->
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-phone"></i> Need Help?</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-2"><i class="fas fa-phone"></i> +1 (555) 123-4567</p>
+                <p class="mb-2"><i class="fas fa-envelope"></i> info@carrental.com</p>
+                <p class="mb-0"><i class="fas fa-clock"></i> 24/7 Support</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Related Cars -->
+{% if related_cars %}
+<div class="row mt-5">
+    <div class="col-12">
+        <h3><i class="fas fa-car"></i> Related Cars</h3>
+        <div class="row">
+            {% for related_car in related_cars %}
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="card h-100 shadow">
+                    {% if related_car.main_image %}
+                        <img src="{{ related_car.main_image.url }}" class="card-img-top" alt="{{ related_car.full_name }}" style="height: 200px; object-fit: cover;">
+                    {% else %}
+                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                            <i class="fas fa-car fa-2x text-muted"></i>
+                        </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <h6 class="card-title">{{ related_car.full_name }}</h6>
+                        <p class="card-text text-muted">{{ related_car.color }} • {{ related_car.get_fuel_type_display }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="h6 text-primary mb-0">{{ related_car.get_daily_rate_display }}</span>
+                            <a href="{% url 'product:car_detail' related_car.id %}" class="btn btn-sm btn-outline-primary">View</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    }
+    
+    .img-fluid {
+        transition: transform 0.3s ease;
+    }
+    
+    .img-fluid:hover {
+        transform: scale(1.02);
+    }
+</style>
+{% endblock %}

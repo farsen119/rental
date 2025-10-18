@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Provided Cars - Car Rental Platform{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-car"></i> My Provided Cars</h2>
+    <a href="{% url 'product:provide_car' %}" class="btn btn-success">
+        <i class="fas fa-plus-circle"></i> Add New Car
+    </a>
+</div>
+
+{% if my_cars %}
+    <div class="row">
+        {% for car in my_cars %}
+        <div class="col-md-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="row g-0">
+                    <div class="col-md-4">
+                        {% if car.main_image %}
+                            <img src="{{ car.main_image.url }}" class="img-fluid rounded-start" alt="{{ car.full_name }}" style="height: 200px; object-fit: cover;">
+                        {% else %}
+                            <div class="bg-light d-flex align-items-center justify-content-center rounded-start" style="height: 200px;">
+                                <i class="fas fa-car fa-3x text-muted"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-8">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ car.full_name }}</h5>
+                            <p class="card-text"><small class="text-muted">{{ car.color }} • {{ car.get_fuel_type_display }}</small></p>
+                            
+                            <div class="mb-2">
+                                <strong>License Plate:</strong> {{ car.license_plate }}
+                            </div>
+                            <div class="mb-2">
+                                <strong>Daily Rate:</strong> ${{ car.daily_rate }}
+                            </div>
+                            <div class="mb-2">
+                                <strong>Status:</strong> 
+                                <span class="badge bg-{% if car.approval_status == 'approved' %}success{% elif car.approval_status == 'pending' %}warning{% else %}danger{% endif %}">
+                                    {{ car.get_approval_status_display }}
+                                </span>
+                            </div>
+                            {% if car.approval_status == 'approved' %}
+                            <div class="mb-2">
+                                <strong>Available:</strong> 
+                                <span class="badge bg-{% if car.is_available %}success{% else %}secondary{% endif %}">
+                                    {% if car.is_available %}Yes{% else %}No{% endif %}
+                                </span>
+                            </div>
+                            {% endif %}
+                            
+                            {% if car.admin_notes %}
+                            <div class="alert alert-warning mt-2">
+                                <small><strong>Admin Notes:</strong> {{ car.admin_notes }}</small>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-car fa-3x text-muted mb-3"></i>
+        <h4>No Cars Provided Yet</h4>
+        <p class="text-muted">Start earning by providing your car for rental!</p>
+        <a href="{% url 'product:provide_car' %}" class="btn btn-success">
+            <i class="fas fa-plus-circle"></i> Provide Your First Car
+        </a>
+    </div>
+{% endif %}
+{% endblock %}

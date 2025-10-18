@@ -87,17 +87,23 @@
             </div>
             <div class="card-body">
                 <div class="d-grid gap-2">
-                    <a href="#" class="btn btn-outline-primary">
+                    <a href="{% url 'product:car_list' %}" class="btn btn-outline-primary">
                         <i class="fas fa-search"></i> Browse Cars
                     </a>
-                    <a href="#" class="btn btn-outline-success">
-                        <i class="fas fa-plus"></i> New Rental
+                    <a href="{% url 'order:my_orders' %}" class="btn btn-outline-success">
+                        <i class="fas fa-shopping-cart"></i> My Orders
                     </a>
-                    <a href="{% url 'accounts:profile' %}" class="btn btn-outline-info">
+                    <a href="{% url 'product:provide_car' %}" class="btn btn-outline-info">
+                        <i class="fas fa-plus-circle"></i> Provide Your Car
+                    </a>
+                    <a href="{% url 'product:my_cars' %}" class="btn btn-outline-warning">
+                        <i class="fas fa-car"></i> My Provided Cars
+                    </a>
+                    <a href="{% url 'order:my_rental_requests' %}" class="btn btn-outline-danger">
+                        <i class="fas fa-bell"></i> Rental Requests
+                    </a>
+                    <a href="{% url 'accounts:profile' %}" class="btn btn-outline-secondary">
                         <i class="fas fa-user"></i> My Profile
-                    </a>
-                    <a href="#" class="btn btn-outline-warning">
-                        <i class="fas fa-history"></i> Rental History
                     </a>
                 </div>
             </div>
@@ -138,7 +144,7 @@
                     <i class="fas fa-inbox fa-3x mb-3"></i>
                     <h5>No Recent Activity</h5>
                     <p>Your rental history will appear here once you start renting cars.</p>
-                    <a href="#" class="btn btn-primary">
+                    <a href="{% url 'product:car_list' %}" class="btn btn-primary">
                         <i class="fas fa-car"></i> Start Renting
                     </a>
                 </div>
@@ -155,7 +161,7 @@
                     <i class="fas fa-car fa-3x mb-3"></i>
                     <h5>No Cars Available</h5>
                     <p>Cars will be displayed here once they are added to the system.</p>
-                    <a href="#" class="btn btn-warning">
+                    <a href="{% url 'product:car_list' %}" class="btn btn-warning">
                         <i class="fas fa-search"></i> Browse All Cars
                     </a>
                 </div>

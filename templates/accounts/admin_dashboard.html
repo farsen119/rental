@@ -56,11 +56,11 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between">
                     <div>
-                        <h4>{{ total_admins }}</h4>
-                        <p class="mb-0">Admins</p>
+                        <h4>{{ pending_cars_count }}</h4>
+                        <p class="mb-0">Pending Cars</p>
                     </div>
                     <div class="align-self-center">
-                        <i class="fas fa-user-shield fa-2x"></i>
+                        <i class="fas fa-clock fa-2x"></i>
                     </div>
                 </div>
             </div>
@@ -72,17 +72,88 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between">
                     <div>
-                        <h4>0</h4>
-                        <p class="mb-0">Total Cars</p>
+                        <h4>{{ pending_rentals_count }}</h4>
+                        <p class="mb-0">Pending Orders</p>
                     </div>
                     <div class="align-self-center">
-                        <i class="fas fa-car fa-2x"></i>
+                        <i class="fas fa-clipboard-check fa-2x"></i>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
+<!-- Pending Approvals Section -->
+{% if pending_cars or pending_orders %}
+<div class="row mb-4">
+    {% if pending_cars %}
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-warning text-dark">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5><i class="fas fa-clock"></i> Pending Car Approvals</h5>
+                    <a href="{% url 'product:pending_cars' %}" class="btn btn-sm btn-outline-dark">View All</a>
+                </div>
+            </div>
+            <div class="card-body">
+                {% for car in pending_cars %}
+                <div class="border-bottom mb-2 pb-2">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>{{ car.full_name }}</strong><br>
+                            <small class="text-muted">Owner: {{ car.owner.username }}</small>
+                        </div>
+                        <div>
+                            <a href="{% url 'product:pending_cars' %}" class="btn btn-sm btn-success">
+                                <i class="fas fa-eye"></i> Review
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    {% if pending_orders %}
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-info text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5><i class="fas fa-clipboard-check"></i> Pending Rental Orders</h5>
+                    <a href="{% url 'order:admin_pending_orders' %}" class="btn btn-sm btn-outline-light">View All</a>
+                </div>
+            </div>
+            <div class="card-body">
+                {% for order in pending_orders %}
+                <div class="border-bottom mb-2 pb-2">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>Order #{{ order.order_number }}</strong><br>
+                            <small class="text-muted">
+                                {{ order.customer.username }} - 
+                                {% if order.car %}{{ order.car.full_name }}{% else %}{{ order.customer_car.full_name }}{% endif %}
+                            </small>
+                        </div>
+                        <div>
+                            <a href="{% url 'order:admin_approve' order.id %}" class="btn btn-sm btn-success">
+                                <i class="fas fa-check"></i>
+                            </a>
+                            <a href="{% url 'order:admin_reject' order.id %}" class="btn btn-sm btn-danger">
+                                <i class="fas fa-times"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
 
 <div class="row">
     <!-- Recent Users -->
@@ -130,7 +201,7 @@
                                     </td>
                                     <td>{{ user.date_joined|date:"M d, Y" }}</td>
                                     <td>
-                                        <a href="{% url 'admin:accounts_user_change' user.id %}" class="btn btn-sm btn-outline-primary">
+                                        <a href="{% url 'accounts:edit_user' user.id %}" class="btn btn-sm btn-outline-primary">
                                             <i class="fas fa-edit"></i>
                                         </a>
                                     </td>
@@ -154,17 +225,22 @@
             </div>
             <div class="card-body">
                 <div class="d-grid gap-2">
-                    <a href="{% url 'admin:index' %}" class="btn btn-outline-primary">
-                        <i class="fas fa-cog"></i> Admin Panel
-                    </a>
-                    <a href="{% url 'admin:accounts_user_add' %}" class="btn btn-outline-success">
+                    <a href="{% url 'accounts:add_user' %}" class="btn btn-outline-success">
                         <i class="fas fa-user-plus"></i> Add User
                     </a>
-                    <a href="#" class="btn btn-outline-info">
-                        <i class="fas fa-car"></i> Manage Cars
+                    <a href="{% url 'product:add_car' %}" class="btn btn-outline-success">
+                        <i class="fas fa-car"></i> Add Car
                     </a>
-                    <a href="#" class="btn btn-outline-warning">
-                        <i class="fas fa-chart-bar"></i> View Reports
+                    <a href="{% url 'product:car_list' %}" class="btn btn-outline-info">
+                        <i class="fas fa-list"></i> Manage Cars
+                    </a>
+                    <a href="{% url 'product:pending_cars' %}" class="btn btn-outline-warning">
+                        <i class="fas fa-clock"></i> Pending Car Approvals 
+                        {% if pending_cars_count > 0 %}<span class="badge bg-warning text-dark">{{ pending_cars_count }}</span>{% endif %}
+                    </a>
+                    <a href="{% url 'order:admin_pending_orders' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-clipboard-check"></i> Pending Rental Orders
+                        {% if pending_rentals_count > 0 %}<span class="badge bg-primary">{{ pending_rentals_count }}</span>{% endif %}
                     </a>
                 </div>
             </div>

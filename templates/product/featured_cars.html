@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Featured Cars - Car Rental Platform{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-star"></i> Featured Cars</h2>
+    <a href="{% url 'product:car_list' %}" class="btn btn-primary">
+        <i class="fas fa-car"></i> View All Cars
+    </a>
+</div>
+
+<!-- Featured Cars Grid -->
+{% if featured_cars %}
+    <div class="row">
+        {% for car in featured_cars %}
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100 shadow">
+                <div class="position-relative">
+                    {% if car.main_image %}
+                        <img src="{{ car.main_image.url }}" class="card-img-top" alt="{{ car.full_name }}" style="height: 250px; object-fit: cover;">
+                    {% else %}
+                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 250px;">
+                            <i class="fas fa-car fa-3x text-muted"></i>
+                        </div>
+                    {% endif %}
+                    <span class="position-absolute top-0 start-0 badge bg-warning text-dark m-2">
+                        <i class="fas fa-star"></i> Featured
+                    </span>
+                    <span class="position-absolute top-0 end-0 badge bg-success m-2">
+                        {{ car.get_daily_rate_display }}
+                    </span>
+                </div>
+                
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">{{ car.full_name }}</h5>
+                    <p class="card-text text-muted">{{ car.color }} • {{ car.get_fuel_type_display }} • {{ car.get_transmission_display }}</p>
+                    <p class="card-text">{{ car.description|truncatewords:20 }}</p>
+                    
+                    <div class="row text-center mb-3">
+                        <div class="col-4">
+                            <small class="text-muted">Seats</small>
+                            <div><i class="fas fa-users"></i> {{ car.seating_capacity }}</div>
+                        </div>
+                        <div class="col-4">
+                            <small class="text-muted">Engine</small>
+                            <div><i class="fas fa-cog"></i> {{ car.engine_capacity }}L</div>
+                        </div>
+                        <div class="col-4">
+                            <small class="text-muted">Mileage</small>
+                            <div><i class="fas fa-tachometer-alt"></i> {{ car.mileage }}km</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-auto">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="h5 text-primary mb-0">{{ car.get_daily_rate_display }}</span>
+                            <small class="text-muted">{{ car.get_weekly_rate_display }}</small>
+                        </div>
+                        <a href="{% url 'product:car_detail' car.id %}" class="btn btn-warning w-100">
+                            <i class="fas fa-eye"></i> View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-star fa-3x text-muted mb-3"></i>
+        <h4>No Featured Cars</h4>
+        <p class="text-muted">No featured cars available at the moment. Check back soon!</p>
+        <a href="{% url 'product:car_list' %}" class="btn btn-primary">
+            <i class="fas fa-car"></i> Browse All Cars
+        </a>
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    }
+    
+    .card-img-top {
+        transition: transform 0.3s ease;
+    }
+    
+    .card:hover .card-img-top {
+        transform: scale(1.05);
+    }
+    
+    .badge {
+        font-size: 0.8em;
+    }
+</style>
+{% endblock %}

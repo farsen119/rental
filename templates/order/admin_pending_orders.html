@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Pending Rental Orders - Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-clipboard-check"></i> Pending Rental Orders</h2>
+    <a href="{% url 'accounts:dashboard' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a>
+</div>
+
+{% if pending_orders %}
+    <div class="row">
+        {% for order in pending_orders %}
+        <div class="col-md-12 mb-3">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-dark">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-receipt"></i> Order #{{ order.order_number }}</h5>
+                        <span class="badge bg-dark">Pending Approval</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-2">
+                            {% if order.car %}
+                                {% if order.car.main_image %}
+                                    <img src="{{ order.car.main_image.url }}" class="img-fluid rounded" alt="{{ order.car.full_name }}">
+                                {% endif %}
+                            {% elif order.customer_car %}
+                                {% if order.customer_car.main_image %}
+                                    <img src="{{ order.customer_car.main_image.url }}" class="img-fluid rounded" alt="{{ order.customer_car.full_name }}">
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <h5>
+                                {% if order.car %}
+                                    {{ order.car.full_name }} <span class="badge bg-primary">Platform Car</span>
+                                {% elif order.customer_car %}
+                                    {{ order.customer_car.full_name }} <span class="badge bg-info">Customer Car - {{ order.customer_car.owner.username }}</span>
+                                {% endif %}
+                            </h5>
+                            <p class="mb-1">
+                                <i class="fas fa-user"></i> 
+                                <strong>Customer:</strong> {{ order.customer.get_full_name|default:order.customer.username }}
+                                <br><small class="text-muted">{{ order.customer.email }}{% if order.customer.phone %} | {{ order.customer.phone }}{% endif %}</small>
+                            </p>
+                            <p class="mb-1">
+                                <i class="fas fa-calendar"></i> 
+                                <strong>Period:</strong> {{ order.start_date|date:"M d, Y" }} - {{ order.end_date|date:"M d, Y" }} <span class="badge bg-info">{{ order.days }} days</span>
+                            </p>
+                            <p class="mb-1">
+                                <i class="fas fa-map-marker-alt"></i> 
+                                <strong>Pickup:</strong> {{ order.pickup_location }}
+                            </p>
+                            <p class="mb-1">
+                                <i class="fas fa-map-marker-alt"></i> 
+                                <strong>Drop-off:</strong> {{ order.dropoff_location }}
+                            </p>
+                            {% if order.customer_notes %}
+                            <p class="mb-1">
+                                <i class="fas fa-sticky-note"></i> 
+                                <strong>Notes:</strong> {{ order.customer_notes }}
+                            </p>
+                            {% endif %}
+                            <p class="text-muted mb-0">
+                                <small><i class="fas fa-clock"></i> Requested: {{ order.created_at|date:"M d, Y H:i" }}</small>
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <h3 class="text-success mb-2">
+                                <i class="fas fa-dollar-sign"></i>{{ order.total_amount }}
+                            </h3>
+                            <p class="text-muted">${{ order.daily_rate }}/day × {{ order.days }} days</p>
+                            
+                            <div class="d-grid gap-2 mt-3">
+                                <a href="{% url 'order:admin_approve' order.id %}" class="btn btn-success btn-lg">
+                                    <i class="fas fa-check"></i> Approve Order
+                                </a>
+                                <a href="{% url 'order:admin_reject' order.id %}" class="btn btn-danger">
+                                    <i class="fas fa-times"></i> Reject Order
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+        <h4>No Pending Orders</h4>
+        <p class="text-muted">All rental orders have been reviewed!</p>
+        <a href="{% url 'accounts:dashboard' %}" class="btn btn-primary">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+{% endif %}
+{% endblock %}

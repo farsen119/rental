@@ -1,0 +1,206 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Available Cars - Car Rental Platform{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-car"></i> Available Cars</h2>
+    <span class="badge bg-primary fs-6">{{ cars|length }} Cars Available</span>
+</div>
+
+<!-- Search and Filter Section -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label for="search" class="form-label">Search Cars</label>
+                <input type="text" class="form-control" id="search" name="search" 
+                       value="{{ search_query }}" placeholder="Search by make, model, color...">
+            </div>
+            <div class="col-md-2">
+                <label for="make" class="form-label">Make</label>
+                <select class="form-select" id="make" name="make">
+                    <option value="">All Makes</option>
+                    {% for make in makes %}
+                        <option value="{{ make }}" {% if make_filter == make %}selected{% endif %}>{{ make }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="fuel_type" class="form-label">Fuel Type</label>
+                <select class="form-select" id="fuel_type" name="fuel_type">
+                    <option value="">All Types</option>
+                    <option value="petrol" {% if fuel_filter == 'petrol' %}selected{% endif %}>Petrol</option>
+                    <option value="diesel" {% if fuel_filter == 'diesel' %}selected{% endif %}>Diesel</option>
+                    <option value="electric" {% if fuel_filter == 'electric' %}selected{% endif %}>Electric</option>
+                    <option value="hybrid" {% if fuel_filter == 'hybrid' %}selected{% endif %}>Hybrid</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="transmission" class="form-label">Transmission</label>
+                <select class="form-select" id="transmission" name="transmission">
+                    <option value="">All Types</option>
+                    <option value="manual" {% if transmission_filter == 'manual' %}selected{% endif %}>Manual</option>
+                    <option value="automatic" {% if transmission_filter == 'automatic' %}selected{% endif %}>Automatic</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">&nbsp;</label>
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Filter
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Cars Grid -->
+{% if cars %}
+    <div class="row">
+        {% for car in cars %}
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100 shadow">
+                <div class="position-relative">
+                    {% if car.main_image %}
+                        <img src="{{ car.main_image.url }}" class="card-img-top" alt="{{ car.full_name }}" style="height: 250px; object-fit: cover;">
+                    {% else %}
+                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 250px;">
+                            <i class="fas fa-car fa-3x text-muted"></i>
+                        </div>
+                    {% endif %}
+                    {% if car.is_featured %}
+                        <span class="position-absolute top-0 start-0 badge bg-warning text-dark m-2">
+                            <i class="fas fa-star"></i> Featured
+                        </span>
+                    {% endif %}
+                    {% if car.type == 'customer' %}
+                        <span class="position-absolute top-0 start-0 badge bg-info text-white m-2">
+                            <i class="fas fa-user"></i> Customer Car
+                        </span>
+                    {% endif %}
+                    <span class="position-absolute top-0 end-0 badge bg-success m-2">
+                        ${{ car.daily_rate }}/day
+                    </span>
+                </div>
+                
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">{{ car.full_name }}</h5>
+                    <p class="card-text text-muted">
+                        {{ car.color }} • 
+                        {% if car.fuel_type == 'petrol' %}Petrol{% elif car.fuel_type == 'diesel' %}Diesel{% elif car.fuel_type == 'electric' %}Electric{% else %}Hybrid{% endif %} • 
+                        {% if car.transmission == 'manual' %}Manual{% else %}Automatic{% endif %}
+                    </p>
+                    {% if car.type == 'customer' %}
+                        <p class="card-text"><small class="text-info"><i class="fas fa-user"></i> Provided by {{ car.owner.username }}</small></p>
+                    {% endif %}
+                    <p class="card-text">{{ car.description|truncatewords:20 }}</p>
+                    
+                    <div class="row text-center mb-3">
+                        <div class="col-4">
+                            <small class="text-muted">Seats</small>
+                            <div><i class="fas fa-users"></i> {{ car.seating_capacity }}</div>
+                        </div>
+                        <div class="col-4">
+                            <small class="text-muted">Engine</small>
+                            <div><i class="fas fa-cog"></i> {{ car.engine_capacity }}L</div>
+                        </div>
+                        <div class="col-4">
+                            <small class="text-muted">Mileage</small>
+                            <div><i class="fas fa-tachometer-alt"></i> {{ car.mileage }}km</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-auto">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="h5 text-primary mb-0">{{ car.get_daily_rate_display }}</span>
+                            <small class="text-muted">{{ car.get_weekly_rate_display }}</small>
+                        </div>
+                        {% if car.type == 'platform' %}
+                            <a href="{% url 'product:car_detail' car.id %}" class="btn btn-primary w-100 mb-2">
+                                <i class="fas fa-eye"></i> View Details
+                            </a>
+                            {% if user.is_staff or user.is_superuser %}
+                            <a href="{% url 'product:edit_car' car.id %}" class="btn btn-warning w-100">
+                                <i class="fas fa-edit"></i> Edit Car
+                            </a>
+                            {% endif %}
+                        {% else %}
+                            <a href="{% url 'product:rent_customer_car' car.id %}" class="btn btn-primary w-100">
+                                <i class="fas fa-calendar-check"></i> Rent This Car
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Pagination -->
+    {% if cars.has_other_pages %}
+    <nav aria-label="Car pagination">
+        <ul class="pagination justify-content-center">
+            {% if cars.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}{% if make_filter %}&make={{ make_filter }}{% endif %}{% if fuel_filter %}&fuel_type={{ fuel_filter }}{% endif %}{% if transmission_filter %}&transmission={{ transmission_filter }}{% endif %}">First</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ cars.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if make_filter %}&make={{ make_filter }}{% endif %}{% if fuel_filter %}&fuel_type={{ fuel_filter }}{% endif %}{% if transmission_filter %}&transmission={{ transmission_filter }}{% endif %}">Previous</a>
+                </li>
+            {% endif %}
+            
+            <li class="page-item active">
+                <span class="page-link">Page {{ cars.number }} of {{ cars.paginator.num_pages }}</span>
+            </li>
+            
+            {% if cars.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ cars.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if make_filter %}&make={{ make_filter }}{% endif %}{% if fuel_filter %}&fuel_type={{ fuel_filter }}{% endif %}{% if transmission_filter %}&transmission={{ transmission_filter }}{% endif %}">Next</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ cars.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}{% if make_filter %}&make={{ make_filter }}{% endif %}{% if fuel_filter %}&fuel_type={{ fuel_filter }}{% endif %}{% if transmission_filter %}&transmission={{ transmission_filter }}{% endif %}">Last</a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+    
+{% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-car fa-3x text-muted mb-3"></i>
+        <h4>No Cars Found</h4>
+        <p class="text-muted">No cars match your search criteria. Try adjusting your filters.</p>
+        <a href="{% url 'product:car_list' %}" class="btn btn-primary">
+            <i class="fas fa-refresh"></i> View All Cars
+        </a>
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    }
+    
+    .card-img-top {
+        transition: transform 0.3s ease;
+    }
+    
+    .card:hover .card-img-top {
+        transform: scale(1.05);
+    }
+    
+    .badge {
+        font-size: 0.8em;
+    }
+</style>
+{% endblock %}

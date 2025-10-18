@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Rent {{ car.full_name }} - Car Rental Platform{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h2><i class="fas fa-calendar-check"></i> Rent: {{ car.full_name }}</h2>
+        
+        <div class="card shadow mb-4">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="start_date" class="form-label">Start Date *</label>
+                                <input type="date" class="form-control" id="start_date" name="start_date" 
+                                       value="{{ start_date }}" required>
+                                {% if errors.start_date %}
+                                    <div class="text-danger"><small>{{ errors.start_date }}</small></div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="end_date" class="form-label">End Date *</label>
+                                <input type="date" class="form-control" id="end_date" name="end_date" 
+                                       value="{{ end_date }}" required>
+                                {% if errors.end_date %}
+                                    <div class="text-danger"><small>{{ errors.end_date }}</small></div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="pickup_location" class="form-label">Pickup Location *</label>
+                                <input type="text" class="form-control" id="pickup_location" name="pickup_location" 
+                                       value="{{ pickup_location }}" placeholder="Enter pickup address" required>
+                                {% if errors.pickup_location %}
+                                    <div class="text-danger"><small>{{ errors.pickup_location }}</small></div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="dropoff_location" class="form-label">Drop-off Location *</label>
+                                <input type="text" class="form-control" id="dropoff_location" name="dropoff_location" 
+                                       value="{{ dropoff_location }}" placeholder="Enter drop-off address" required>
+                                {% if errors.dropoff_location %}
+                                    <div class="text-danger"><small>{{ errors.dropoff_location }}</small></div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="notes" class="form-label">Additional Notes</label>
+                        <textarea class="form-control" id="notes" name="notes" rows="3" 
+                                  placeholder="Any special requests or requirements...">{{ notes }}</textarea>
+                    </div>
+                    
+                    {% if errors.general %}
+                        <div class="alert alert-danger">
+                            {{ errors.general }}
+                        </div>
+                    {% endif %}
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'product:car_detail' car.id %}" class="btn btn-secondary btn-lg">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </a>
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-check"></i> Submit Rental Request
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <!-- Car Summary -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5><i class="fas fa-car"></i> Car Details</h5>
+            </div>
+            <div class="card-body">
+                {% if car.main_image %}
+                    <img src="{{ car.main_image.url }}" class="img-fluid rounded mb-3" alt="{{ car.full_name }}">
+                {% endif %}
+                <h5>{{ car.full_name }}</h5>
+                <p class="text-muted">{{ car.color }} • {{ car.get_fuel_type_display }} • {{ car.get_transmission_display }}</p>
+            </div>
+        </div>
+        
+        <!-- Pricing -->
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h5><i class="fas fa-dollar-sign"></i> Rental Rates</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <strong>Daily:</strong> <span class="float-end">${{ car.daily_rate }}</span>
+                </div>
+                <div class="mb-2">
+                    <strong>Weekly:</strong> <span class="float-end">${{ car.weekly_rate }}</span>
+                </div>
+                <div class="mb-2">
+                    <strong>Monthly:</strong> <span class="float-end">${{ car.monthly_rate }}</span>
+                </div>
+                <hr>
+                <div class="alert alert-info mb-0">
+                    <small><i class="fas fa-info-circle"></i> Total cost will be calculated based on rental duration.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-control:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Pending Car Approvals - Car Rental Platform{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-clock"></i> Pending Car Approvals</h2>
+    <a href="{% url 'accounts:dashboard' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a>
+</div>
+
+{% if pending_cars %}
+    <div class="row">
+        {% for car in pending_cars %}
+        <div class="col-md-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="row g-0">
+                    <div class="col-md-5">
+                        {% if car.main_image %}
+                            <img src="{{ car.main_image.url }}" class="img-fluid rounded-start" alt="{{ car.full_name }}" style="height: 100%; object-fit: cover;">
+                        {% else %}
+                            <div class="bg-light d-flex align-items-center justify-content-center rounded-start" style="height: 250px;">
+                                <i class="fas fa-car fa-3x text-muted"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-7">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ car.full_name }}</h5>
+                            <p class="text-muted"><small>Provided by: {{ car.owner.get_full_name|default:car.owner.username }}</small></p>
+                            
+                            <div class="mb-2">
+                                <strong>Color:</strong> {{ car.color }}
+                            </div>
+                            <div class="mb-2">
+                                <strong>License Plate:</strong> {{ car.license_plate }}
+                            </div>
+                            <div class="mb-2">
+                                <strong>Mileage:</strong> {{ car.mileage }} km
+                            </div>
+                            <div class="mb-2">
+                                <strong>Daily Rate:</strong> ${{ car.daily_rate }}
+                            </div>
+                            <div class="mb-3">
+                                <strong>Transmission:</strong> {{ car.get_transmission_display }}
+                            </div>
+                            
+                            <p class="card-text"><small>{{ car.description|truncatewords:15 }}</small></p>
+                            
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'product:approve_car' car.id %}" class="btn btn-success btn-sm">
+                                    <i class="fas fa-check"></i> Approve
+                                </a>
+                                <a href="{% url 'product:reject_car' car.id %}" class="btn btn-danger btn-sm">
+                                    <i class="fas fa-times"></i> Reject
+                                </a>
+                            </div>
+                            
+                            <p class="text-muted mt-2">
+                                <small>Submitted: {{ car.created_at|date:"M d, Y H:i" }}</small>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+        <h4>No Pending Approvals</h4>
+        <p class="text-muted">All customer cars have been reviewed!</p>
+        <a href="{% url 'accounts:dashboard' %}" class="btn btn-primary">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+{% endif %}
+{% endblock %}
