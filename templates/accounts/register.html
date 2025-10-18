@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Register - Car Rental Platform{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white text-center">
+                <h4><i class="fas fa-user-plus"></i> Create Account</h4>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="username" class="form-label">
+                                    <i class="fas fa-user"></i> Username *
+                                </label>
+                                <input type="text" class="form-control" id="username" name="username" 
+                                       value="{{ username|default:'' }}" required>
+                                {% if errors.username %}
+                                    <div class="text-danger">
+                                        <small>{{ errors.username }}</small>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="email" class="form-label">
+                                    <i class="fas fa-envelope"></i> Email *
+                                </label>
+                                <input type="email" class="form-control" id="email" name="email" 
+                                       value="{{ email|default:'' }}" required>
+                                {% if errors.email %}
+                                    <div class="text-danger">
+                                        <small>{{ errors.email }}</small>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="first_name" class="form-label">
+                                    <i class="fas fa-user"></i> First Name *
+                                </label>
+                                <input type="text" class="form-control" id="first_name" name="first_name" 
+                                       value="{{ first_name|default:'' }}" required>
+                                {% if errors.first_name %}
+                                    <div class="text-danger">
+                                        <small>{{ errors.first_name }}</small>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="last_name" class="form-label">
+                                    <i class="fas fa-user"></i> Last Name *
+                                </label>
+                                <input type="text" class="form-control" id="last_name" name="last_name" 
+                                       value="{{ last_name|default:'' }}" required>
+                                {% if errors.last_name %}
+                                    <div class="text-danger">
+                                        <small>{{ errors.last_name }}</small>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">
+                            <i class="fas fa-phone"></i> Phone Number
+                        </label>
+                        <input type="text" class="form-control" id="phone" name="phone" 
+                               value="{{ phone|default:'' }}">
+                        {% if errors.phone %}
+                            <div class="text-danger">
+                                <small>{{ errors.phone }}</small>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="address" class="form-label">
+                            <i class="fas fa-map-marker-alt"></i> Address
+                        </label>
+                        <textarea class="form-control" id="address" name="address" rows="3">{{ address|default:'' }}</textarea>
+                        {% if errors.address %}
+                            <div class="text-danger">
+                                <small>{{ errors.address }}</small>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="profile_pic" class="form-label">
+                            <i class="fas fa-image"></i> Profile Picture
+                        </label>
+                        <input type="file" class="form-control" id="profile_pic" name="profile_pic" accept="image/*">
+                        {% if errors.profile_pic %}
+                            <div class="text-danger">
+                                <small>{{ errors.profile_pic }}</small>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="password1" class="form-label">
+                                    <i class="fas fa-lock"></i> Password *
+                                </label>
+                                <input type="password" class="form-control" id="password1" name="password1" required>
+                                {% if errors.password1 %}
+                                    <div class="text-danger">
+                                        <small>{{ errors.password1 }}</small>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="password2" class="form-label">
+                                    <i class="fas fa-lock"></i> Confirm Password *
+                                </label>
+                                <input type="password" class="form-control" id="password2" name="password2" required>
+                                {% if errors.password2 %}
+                                    <div class="text-danger">
+                                        <small>{{ errors.password2 }}</small>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-user-plus"></i> Create Account
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer text-center">
+                <p class="mb-0">Already have an account? 
+                    <a href="{% url 'accounts:login' %}" class="text-decoration-none">
+                        Login here
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .card {
+        border: none;
+        border-radius: 15px;
+    }
+    
+    .card-header {
+        border-radius: 15px 15px 0 0 !important;
+    }
+    
+    .form-control {
+        border-radius: 10px;
+        border: 2px solid #e9ecef;
+        padding: 12px 15px;
+    }
+    
+    .form-control:focus {
+        border-color: #198754;
+        box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.25);
+    }
+    
+    .btn {
+        border-radius: 10px;
+        padding: 12px;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
